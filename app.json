@@ -22,7 +22,7 @@
       "permissions": ["SCHEDULE_EXACT_ALARM"]
     },
     "plugins": [
-      "expo-router",
+      ["expo-router", { "asyncRoutes": false }],
       [
         "expo-splash-screen",
         {

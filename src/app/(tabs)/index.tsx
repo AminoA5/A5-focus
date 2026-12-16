@@ -29,11 +29,7 @@ export default function HomeTab() {
           <Tag
             label="Your house"
             style={{ left: islandW * 0.2, top: islandW * 0.02 }}
-            onPress={() =>
-              setNote(
-                'The house and its rooms come in a later build. The island and ship are live now.',
-              )
-            }
+            onPress={() => router.push('/house')}
           />
           <Tag
             label="Garden"

@@ -16,6 +16,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="house" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="ship" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="dev/gallery" options={{ presentation: 'modal' }} />
         <Stack.Screen name="dev/room-spike" options={{ presentation: 'modal' }} />

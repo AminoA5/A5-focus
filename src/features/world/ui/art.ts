@@ -19,10 +19,16 @@ export const art = {
     require('../../../../assets/art/pip-2.png'),
     require('../../../../assets/art/pip-3.png'),
   ] as ImageSource[],
+  house: {
+    base: require('../../../../assets/art/house-base.png') as ImageSource,
+    kitchen: require('../../../../assets/art/house-shade-kitchen.png') as ImageSource,
+    library: require('../../../../assets/art/house-shade-library.png') as ImageSource,
+  },
   pipStern: require('../../../../assets/art/pip-stern.png') as ImageSource,
 };
 export const ART_SIZE = {
   island: { w: 983, h: 594 },
   ship: { w: 662, h: 444 },
   pip: { w: 281, h: 294 },
+  house: { w: 820, h: 700 },
 };

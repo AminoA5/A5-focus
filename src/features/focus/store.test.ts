@@ -21,7 +21,14 @@ const T0 = new Date(2026, 11, 16, 9, 0, 0).getTime();
 
 function reset() {
   useFocusStore.setState({ timer: { status: 'idle' }, subjectId: null, lastReward: null });
-  useWorldStore.setState({ coins: 0, xp: 0, shipStage: 0, totalFocusMs: 0, claimedKeys: [] });
+  useWorldStore.setState({
+    coins: 0,
+    xp: 0,
+    shipStage: 0,
+    totalFocusMs: 0,
+    claimedKeys: [],
+    unlockedRooms: ['study', 'bedroom'],
+  });
   useExamsStore.setState({ exams: [] });
 }
 

@@ -38,3 +38,10 @@ grow a study buddy ("Pip"), and plan around exams.
 
 The slice runs on web (`npx expo start --web`) for review without a Mac. That is a preview of the
 same code, not an iOS simulator. Nothing here has been run on an iPhone yet.
+
+## Playable web preview
+
+`npx expo export -p web --output-dir dist-web && python3 scripts/build-web-preview.py` produces one
+HTML file (`dist-web-single/index.html`) with the JS and art inlined. It was tested in a normal tab and
+inside sandboxed iframes. In a sandboxed frame without storage, progress lives in memory only and is
+lost on reload. It is a review aid, not the product: the product is the iOS app.

@@ -44,3 +44,5 @@ example
 
 # testing
 coverage/
+dist-web/
+dist-web-single/
