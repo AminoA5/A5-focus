@@ -55,9 +55,20 @@ type Props = {
   companionEnabled: boolean;
   seed: number;
   onMetrics: (m: SceneMetrics) => void;
+  /** Diagnostics: set false to leave the touch/drag gesture off. Default true. */
+  interactive?: boolean;
+  /** Diagnostics: called from effects and handlers (never during render) with short progress notes. */
+  trace?: (message: string) => void;
 };
 
-export function RoomSpikeScene({ itemCount, companionEnabled, seed, onMetrics }: Props) {
+export function RoomSpikeScene({
+  itemCount,
+  companionEnabled,
+  seed,
+  onMetrics,
+  interactive = true,
+  trace,
+}: Props) {
   const { width: windowWidth } = useWindowDimensions();
   const room = SPIKE_ROOM;
 
@@ -97,6 +108,11 @@ export function RoomSpikeScene({ itemCount, companionEnabled, seed, onMetrics }:
   useEffect(() => {
     onMetrics({ sortMs: benchSort(sorted), spriteGenMs, items: items.length, spritesOk });
   }, [sorted, spriteGenMs, items.length, spritesOk, onMetrics]);
+
+  useEffect(() => {
+    trace?.(`scene mounted (${items.length} items, interactive=${String(interactive)})`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- report once, at mount
+  }, []);
 
   // ---- static geometry --------------------------------------------------------------------
   const geometry = useMemo(() => {
@@ -182,6 +198,7 @@ export function RoomSpikeScene({ itemCount, companionEnabled, seed, onMetrics }:
   const beginDrag = useCallback(
     (sx: number, sy: number) => {
       const { tx, ty } = screenToTile(sx, sy);
+      trace?.('drag begin reached JS');
       const hit = itemAtTile(sortForRender(itemsRef.current), tx, ty);
       if (!hit) return;
       const spr = sprites.get(spriteKey((hit as SpikeItem).kind, hit.w, hit.d));
@@ -198,22 +215,24 @@ export function RoomSpikeScene({ itemCount, companionEnabled, seed, onMetrics }:
       setDrag({ id: hit.id });
       setGhost({ x: hit.x, y: hit.y, valid: true });
     },
-    [sprites, itemsRef, offX, offY, grabX, grabY, lastTx, lastTy, fx, fy],
+    [sprites, itemsRef, offX, offY, grabX, grabY, lastTx, lastTy, fx, fy, trace],
   );
 
   const hover = useCallback(
     (tx: number, ty: number) => {
       const current = dragRef.current;
       if (!current) return;
+      trace?.('drag hover reached JS');
       const it = itemsRef.current.find((i) => i.id === current.id);
       if (!it) return;
       const result = validatePlacement(room, solidItems(), { ...it, x: tx, y: ty });
       setGhost({ x: tx, y: ty, valid: result.ok });
     },
-    [room, solidItems, dragRef, itemsRef],
+    [room, solidItems, dragRef, itemsRef, trace],
   );
 
   const endDrag = useCallback(() => {
+    trace?.('drag end reached JS');
     const current = dragRef.current;
     const g = ghostRef.current;
     if (current && g?.valid) {
@@ -221,7 +240,7 @@ export function RoomSpikeScene({ itemCount, companionEnabled, seed, onMetrics }:
     }
     setGhost(null);
     setDrag(null);
-  }, [dragRef, ghostRef]);
+  }, [dragRef, ghostRef, trace]);
 
   const pan = usePanGesture({
     minDistance: 1,
@@ -287,12 +306,13 @@ export function RoomSpikeScene({ itemCount, companionEnabled, seed, onMetrics }:
         path = [];
         return;
       }
+      trace?.('companion step');
       setCompanionTile(next);
       cgx.set(withTiming(next.x + 0.5, { duration: STEP_MS, easing: Easing.linear }));
       cgy.set(withTiming(next.y + 0.5, { duration: STEP_MS, easing: Easing.linear }));
     }, STEP_MS);
     return () => clearInterval(timer);
-  }, [companionEnabled, room, cgx, cgy, itemsRef, companionRef]);
+  }, [companionEnabled, room, cgx, cgy, itemsRef, companionRef, trace]);
 
   // ---- render -----------------------------------------------------------------------------
   const dragged = drag ? items.find((i) => i.id === drag.id) : undefined;
@@ -300,62 +320,62 @@ export function RoomSpikeScene({ itemCount, companionEnabled, seed, onMetrics }:
     ? sprites.get(spriteKey(dragged.kind, dragged.w, dragged.d))
     : undefined;
 
-  return (
-    <GestureDetector gesture={pan}>
-      <View collapsable={false} style={{ width: canvasW, height: canvasH, alignSelf: 'center' }}>
-        <Canvas style={{ width: canvasW, height: canvasH }}>
-          <Group transform={[{ scale }]}>
-            <Path path={geometry.wallL} color="#D6EAFF" />
-            <Path path={geometry.wallR} color="#EAF4FF" />
-            <Path path={geometry.floorA} color="#FFFFFF" />
-            <Path path={geometry.floorB} color="#F0F7FF" />
-            {ghostPath && drag && ghost ? (
-              <Path path={ghostPath} color={ghost.valid ? GHOST_OK : GHOST_BAD} />
-            ) : null}
-            {sorted.map((it) => {
-              if (it.id === COMPANION_ID) {
-                return (
-                  <CompanionSprite
-                    key={it.id}
-                    frames={companionFrames}
-                    cgx={cgx}
-                    cgy={cgy}
-                    frame={frame}
-                    originX={originX}
-                    originY={originY}
-                  />
-                );
-              }
-              const spr = sprites.get(spriteKey(it.kind, it.w, it.d));
-              if (!spr) return null;
-              const p = gridToScreen(it.x, it.y);
+  const content = (
+    <View collapsable={false} style={{ width: canvasW, height: canvasH, alignSelf: 'center' }}>
+      <Canvas style={{ width: canvasW, height: canvasH }}>
+        <Group transform={[{ scale }]}>
+          <Path path={geometry.wallL} color="#D6EAFF" />
+          <Path path={geometry.wallR} color="#EAF4FF" />
+          <Path path={geometry.floorA} color="#FFFFFF" />
+          <Path path={geometry.floorB} color="#F0F7FF" />
+          {ghostPath && drag && ghost ? (
+            <Path path={ghostPath} color={ghost.valid ? GHOST_OK : GHOST_BAD} />
+          ) : null}
+          {sorted.map((it) => {
+            if (it.id === COMPANION_ID) {
               return (
-                <Image
+                <CompanionSprite
                   key={it.id}
-                  image={spr.image}
-                  x={p.x + originX - spr.anchorX}
-                  y={p.y + originY - spr.anchorY}
-                  width={spr.width}
-                  height={spr.height}
+                  frames={companionFrames}
+                  cgx={cgx}
+                  cgy={cgy}
+                  frame={frame}
+                  originX={originX}
+                  originY={originY}
                 />
               );
-            })}
-            {dragSprite ? (
-              <Group transform={dragTransform}>
-                <Image
-                  image={dragSprite.image}
-                  x={0}
-                  y={0}
-                  width={dragSprite.width}
-                  height={dragSprite.height}
-                />
-              </Group>
-            ) : null}
-          </Group>
-        </Canvas>
-      </View>
-    </GestureDetector>
+            }
+            const spr = sprites.get(spriteKey(it.kind, it.w, it.d));
+            if (!spr) return null;
+            const p = gridToScreen(it.x, it.y);
+            return (
+              <Image
+                key={it.id}
+                image={spr.image}
+                x={p.x + originX - spr.anchorX}
+                y={p.y + originY - spr.anchorY}
+                width={spr.width}
+                height={spr.height}
+              />
+            );
+          })}
+          {dragSprite ? (
+            <Group transform={dragTransform}>
+              <Image
+                image={dragSprite.image}
+                x={0}
+                y={0}
+                width={dragSprite.width}
+                height={dragSprite.height}
+              />
+            </Group>
+          ) : null}
+        </Group>
+      </Canvas>
+    </View>
   );
+
+  return interactive ? <GestureDetector gesture={pan}>{content}</GestureDetector> : content;
 }
 
 function CompanionSprite(props: {

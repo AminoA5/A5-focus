@@ -19,6 +19,9 @@ import { makeBoxSprite } from './sprites';
  */
 const BOX = { width: 280, height: 160 } as const;
 
+/** How many times each progress note has been logged since the current stage started. */
+const traceCounts = new Map<string, number>();
+
 function Ready({ note, onReady }: { note?: string; onReady: (note?: string) => void }) {
   useEffect(() => {
     onReady(note);
@@ -157,13 +160,25 @@ function StageAnimation({ onReady }: { onReady: (n?: string) => void }) {
   );
 }
 
-function StageFullScene({ onReady }: { onReady: (n?: string) => void }) {
+function StageFullScene({
+  onReady,
+  trace,
+  companion,
+  interactive,
+}: {
+  onReady: (n?: string) => void;
+  trace: (m: string) => void;
+  companion: boolean;
+  interactive: boolean;
+}) {
   const [metrics, setMetrics] = useState<string | undefined>(undefined);
   return (
     <>
       <RoomSpikeScene
         itemCount={40}
-        companionEnabled
+        companionEnabled={companion}
+        interactive={interactive}
+        trace={trace}
         seed={1}
         onMetrics={(m) =>
           setMetrics(
@@ -176,7 +191,10 @@ function StageFullScene({ onReady }: { onReady: (n?: string) => void }) {
   );
 }
 
-type Stage = { title: string; render: (onReady: (n?: string) => void) => ReactNode };
+type Stage = {
+  title: string;
+  render: (onReady: (n?: string) => void, trace: (m: string) => void) => ReactNode;
+};
 
 const STAGES: Stage[] = [
   { title: 'Drawing: one rectangle', render: (r) => <StageCanvas onReady={r} /> },
@@ -189,7 +207,24 @@ const STAGES: Stage[] = [
   },
   { title: 'Touch and drag only (no drawing)', render: (r) => <StageGestures onReady={r} /> },
   { title: 'Animation moving a shape', render: (r) => <StageAnimation onReady={r} /> },
-  { title: 'The whole room', render: (r) => <StageFullScene onReady={r} /> },
+  {
+    title: 'Room: still picture only',
+    render: (r, t) => (
+      <StageFullScene onReady={r} trace={t} companion={false} interactive={false} />
+    ),
+  },
+  {
+    title: 'Room + walking companion (no touch)',
+    render: (r, t) => <StageFullScene onReady={r} trace={t} companion interactive={false} />,
+  },
+  {
+    title: 'Room + touch and drag (no companion)',
+    render: (r, t) => <StageFullScene onReady={r} trace={t} companion={false} interactive />,
+  },
+  {
+    title: 'The whole room (everything on)',
+    render: (r, t) => <StageFullScene onReady={r} trace={t} companion interactive />,
+  },
 ];
 
 export function RoomDiagnosticsScreen() {
@@ -197,9 +232,19 @@ export function RoomDiagnosticsScreen() {
   const [lines, setLines] = useState<readonly string[]>(() => [...currentLog()]);
 
   const start = (index: number) => {
+    traceCounts.clear();
     crumb(`stage ${index + 1} "${STAGES[index]?.title}": STARTING`);
     setLines([...currentLog()]);
     setActive(index);
+  };
+
+  const trace = (message: string) => {
+    const n = (traceCounts.get(message) ?? 0) + 1;
+    traceCounts.set(message, n);
+    if (n <= 2) {
+      crumb(`  · ${message}${n === 2 ? ' (2nd time; further repeats not logged)' : ''}`);
+      setLines([...currentLog()]);
+    }
   };
 
   const ready = (index: number) => (note?: string) => {
@@ -242,7 +287,7 @@ export function RoomDiagnosticsScreen() {
             <AppText variant="caption" color="textSecondary">
               Stage {active + 1}: {stage.title}
             </AppText>
-            {stage.render(ready(active))}
+            {stage.render(ready(active), trace)}
           </Card>
         ) : null}
 
