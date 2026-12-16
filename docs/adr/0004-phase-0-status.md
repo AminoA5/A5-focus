@@ -1,0 +1,19 @@
+# ADR 0004 — Phase 0 status and spike results
+
+**Status:** Open (updated as spikes complete) · **Date:** 2026-12-16
+
+Phase 0 exit criteria (architecture §3): ADRs for each spike with **measured numbers**, and a go/no-go on Skia.
+The environment that built this baseline is a Linux container with no iOS simulator, Android emulator or physical device, so spikes that need hardware are **not done**, and no performance figures exist yet.
+
+| Item                                                            | Status                        | Notes                                                                                                                                                                                     |
+| --------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project scaffold, strict TS, lint, format, CI                   | **Done**                      | `npm run check` passes: typecheck, lint, 27 tests                                                                                                                                         |
+| Architecture boundary lint                                      | **Done**                      | Probe violations (core→design-system, design-system→route) are rejected. Cross-feature entry-point rule deferred until two features exist                                                 |
+| Design tokens + contrast verification                           | **Done**                      | Palette pairings asserted against WCAG AA in tests                                                                                                                                        |
+| `GlassSurface`, Button, Card, AppText, Screen, FloatingTabBar   | **Done (web-inspected only)** | Both native bundles (iOS/Android Hermes) compile via `expo export`; not run on a device                                                                                                   |
+| Spike (b): glass fallbacks on iOS 26 / iOS 17 / Android         | **Pending device**            | `/dev/gallery` (dev builds only) shows all four modes side by side                                                                                                                        |
+| Spike (a): Skia isometric room, drag, depth-sorted companion    | **Pending**                   | `@shopify/react-native-skia` not installed yet (SDK-recommended 2.14.0). **No Skia go/no-go exists.** Needs a real low/mid Android device                                                 |
+| Spike (c): background timer accuracy                            | **Pending device**            | Needs locked-screen / Doze / force-quit tests on hardware                                                                                                                                 |
+| Spike (d): font specimen (Figtree / Plus Jakarta Sans / Nunito) | **Pending**                   | System font is used until decided; tabular numerals required                                                                                                                              |
+| Spike (e): native tabs vs custom bar                            | **Partly**                    | Custom floating bar built on `expo-router/js-tabs`. The SDK 58 template itself uses `expo-router/native-tabs` (no longer marked unstable), so the comparison is worth finishing on iOS 26 |
+| EAS / store identifiers                                         | **Blocked on owner**          | Bundle ID / package, Apple and Google accounts, `eas init` (needs an Expo login)                                                                                                          |
