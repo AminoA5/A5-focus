@@ -7,3 +7,4 @@ export * from './primitives/Screen';
 export * from './primitives/glass/GlassSurface';
 export * from './primitives/glass/resolveGlassMode';
 export * from './tokens';
+export * from './ocean';
