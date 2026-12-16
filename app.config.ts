@@ -25,5 +25,20 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       ...config.android,
       ...(isTestBuild ? { package: TEST_IDENTIFIER } : {}),
     },
+    plugins: [
+      ...(config.plugins ?? []),
+      // Test builds target the 64-bit ARM chip in current phones and tablets only. Compiling
+      // Skia's native code for all four chip types at once ran the cloud builder out of memory
+      // (build ac0242c9, "Killed" while building x86) and takes over 30 minutes. Production
+      // builds keep the default list of chip types.
+      ...(isTestBuild
+        ? [
+            ['expo-build-properties', { android: { buildArchs: ['arm64-v8a'] } }] as [
+              string,
+              object,
+            ],
+          ]
+        : []),
+    ],
   };
 };
