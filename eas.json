@@ -1,5 +1,8 @@
 {
-  "cli": { "version": ">= 28.0.0", "appVersionSource": "remote" },
+  "cli": {
+    "version": ">= 28.0.0",
+    "appVersionSource": "remote"
+  },
   "build": {
     "device-test": {
       "distribution": "internal",
@@ -7,9 +10,16 @@
         "APP_VARIANT": "test",
         "EXPO_PUBLIC_ENABLE_SPIKES": "1"
       },
-      "android": { "buildType": "apk" }
+      "android": {
+        "buildType": "apk"
+      },
+      "autoIncrement": true
     },
-    "production": { "autoIncrement": true }
+    "production": {
+      "autoIncrement": true
+    }
   },
-  "submit": { "production": {} }
+  "submit": {
+    "production": {}
+  }
 }

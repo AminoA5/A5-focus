@@ -46,6 +46,10 @@ export default function Gallery() {
             docs/spikes/README.md.
           </AppText>
           <Button
+            label="Room diagnostics (run this first)"
+            onPress={() => router.push('/dev/room-diagnostics')}
+          />
+          <Button
             label="Room renderer spike"
             variant="secondary"
             onPress={() => router.push('/dev/room-spike')}
