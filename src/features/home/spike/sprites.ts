@@ -11,7 +11,25 @@ import { TILE_H, TILE_W } from '../domain';
  */
 export const SPRITE_SCALE = 2;
 
-export type BoxSpec = { w: number; d: number; h: number; top: string; left: string; right: string };
+export type BoxSpec = {
+  w: number;
+  d: number;
+  h: number;
+  top: string;
+  left: string;
+  right: string;
+  /** Diagnostic only: use a GPU-backed offscreen surface (blank on the first Galaxy Tab run). */
+  gpu?: boolean;
+};
+
+/**
+ * Sprites are drawn on a CPU (raster) surface by default. That matches how loaded PNG art
+ * behaves, and avoids images that live on a GPU texture owned by a different context, which
+ * drew blank on the Galaxy Tab (ADR 0004).
+ */
+function makeSurface(width: number, height: number, gpu = false) {
+  return gpu ? Skia.Surface.MakeOffscreen(width, height) : Skia.Surface.Make(width, height);
+}
 
 export type Sprite = {
   image: SkImage;
@@ -34,9 +52,10 @@ export function makeBoxSprite(spec: BoxSpec): Sprite | null {
   const { w, d, h } = spec;
   const width = ((w + d) * TILE_W) / 2 + 2;
   const height = ((w + d) * TILE_H) / 2 + h + 2;
-  const surface = Skia.Surface.MakeOffscreen(
+  const surface = makeSurface(
     Math.ceil(width * SPRITE_SCALE),
     Math.ceil(height * SPRITE_SCALE),
+    spec.gpu,
   );
   if (!surface) return null;
   const canvas = surface.getCanvas();
@@ -81,7 +100,7 @@ export const COMPANION_SIZE = { width: 30, height: 34 };
 
 export function makeCompanionFrame(frame: number): SkImage | null {
   const { width, height } = COMPANION_SIZE;
-  const surface = Skia.Surface.MakeOffscreen(width * SPRITE_SCALE, height * SPRITE_SCALE);
+  const surface = makeSurface(width * SPRITE_SCALE, height * SPRITE_SCALE);
   if (!surface) return null;
   const canvas = surface.getCanvas();
   canvas.scale(SPRITE_SCALE, SPRITE_SCALE);

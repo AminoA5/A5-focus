@@ -53,9 +53,15 @@ function StagePaths({ onReady }: { onReady: (n?: string) => void }) {
   );
 }
 
-function StageOneSprite({ onReady }: { onReady: (n?: string) => void }) {
+function StageOneSprite({
+  onReady,
+  gpu = false,
+}: {
+  onReady: (n?: string) => void;
+  gpu?: boolean;
+}) {
   const [sprite] = useState(() =>
-    makeBoxSprite({ w: 1, d: 1, h: 20, top: '#FFFFFF', left: '#CFE3FF', right: '#A9CBF5' }),
+    makeBoxSprite({ w: 1, d: 1, h: 20, top: '#FFFFFF', left: '#CFE3FF', right: '#A9CBF5', gpu }),
   );
   return (
     <>
@@ -66,7 +72,11 @@ function StageOneSprite({ onReady }: { onReady: (n?: string) => void }) {
       </Canvas>
       <Ready
         onReady={onReady}
-        note={sprite ? 'offscreen sprite created' : 'offscreen sprite is NULL (not supported here)'}
+        note={
+          sprite
+            ? `${gpu ? 'GPU' : 'CPU'} sprite created (should be visible above)`
+            : `${gpu ? 'GPU' : 'CPU'} sprite is NULL (not supported here)`
+        }
       />
     </>
   );
@@ -173,6 +183,10 @@ const STAGES: Stage[] = [
   { title: 'Drawing: a shape built from points', render: (r) => <StagePaths onReady={r} /> },
   { title: 'Make one small sprite image', render: (r) => <StageOneSprite onReady={r} /> },
   { title: 'Make all sprites and the companion', render: (r) => <StageAllSprites onReady={r} /> },
+  {
+    title: 'Old way for comparison: one sprite on the GPU',
+    render: (r) => <StageOneSprite onReady={r} gpu />,
+  },
   { title: 'Touch and drag only (no drawing)', render: (r) => <StageGestures onReady={r} /> },
   { title: 'Animation moving a shape', render: (r) => <StageAnimation onReady={r} /> },
   { title: 'The whole room', render: (r) => <StageFullScene onReady={r} /> },
