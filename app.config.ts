@@ -1,4 +1,5 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import { withGradleProperties } from 'expo/config-plugins';
 
 /**
  * Extends app.json. The only thing decided here is the app identity of *test builds*.
@@ -13,7 +14,7 @@ const TEST_IDENTIFIER = 'io.github.aminoa5.afivefocus.test';
 export default ({ config }: ConfigContext): ExpoConfig => {
   const isTestBuild = process.env.APP_VARIANT === 'test';
 
-  return {
+  const base: ExpoConfig = {
     ...config,
     name: isTestBuild ? 'A Five Focus (Test)' : (config.name ?? 'A Five Focus'),
     slug: config.slug ?? 'a-five-focus',
@@ -41,4 +42,20 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         : []),
     ],
   };
+
+  if (!isTestBuild) return base;
+
+  // The cloud builder (16 GB) was killed for lack of memory while compiling Skia's C++ with
+  // several native libraries compiling at once (builds ac0242c9 and b0b328a1). Build them one at
+  // a time. Slower, but it stays inside the memory limit. Test builds only.
+  const SEQUENTIAL = { 'org.gradle.parallel': 'false', 'org.gradle.workers.max': '1' };
+  return withGradleProperties(base, (c) => {
+    c.modResults = c.modResults.filter(
+      (item) => item.type !== 'property' || !(item.key in SEQUENTIAL),
+    );
+    for (const [key, value] of Object.entries(SEQUENTIAL)) {
+      c.modResults.push({ type: 'property', key, value });
+    }
+    return c;
+  });
 };
