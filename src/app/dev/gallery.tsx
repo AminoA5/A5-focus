@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Redirect } from 'expo-router';
+import { Link, Redirect } from 'expo-router';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -20,6 +20,7 @@ import {
   type TypographyVariant,
 } from '@/design-system';
 import { Screen } from '@/design-system';
+import { FontSpecimen } from '@/design-system/dev/FontSpecimen';
 
 const MODES: GlassMode[] = ['native', 'blur', 'tint', 'opaque'];
 
@@ -36,6 +37,19 @@ export default function Gallery() {
         <AppText variant="footnote" color="textSecondary">
           {Platform.OS} {String(Platform.Version)} · dev only
         </AppText>
+
+        <Section title="Phase 0 spikes (need a real device)">
+          <AppText variant="footnote" color="textSecondary">
+            Harnesses only: they measure, they do not prove anything until run on a phone. See
+            docs/spikes/README.md.
+          </AppText>
+          <Link href="/dev/room-spike" asChild>
+            <Button label="Room renderer spike" variant="secondary" />
+          </Link>
+          <Link href="/dev/timer-spike" asChild>
+            <Button label="Timer &amp; notification spike" variant="secondary" />
+          </Link>
+        </Section>
 
         <Section title="Glass modes over an illustrated backdrop">
           <AppText variant="footnote" color="textSecondary">
@@ -88,6 +102,10 @@ export default function Gallery() {
                 : `${variant} — Every time you focus`}
             </AppText>
           ))}
+        </Section>
+
+        <Section title="Font candidates">
+          <FontSpecimen />
         </Section>
 
         <Section title="Text contrast (WCAG)">

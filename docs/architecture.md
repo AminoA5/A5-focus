@@ -12,13 +12,14 @@
 
 Recorded here so the approved text above stays intact. Details in `docs/adr/`.
 
-| #   | Amendment                                                                                                                                      | ADR        |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| 1   | Expo **SDK 58** (React Native 0.88, React 19.3, TypeScript 6) is the baseline; versions pinned.                                                | 0001       |
-| 2   | Routes live in **`src/app/`**, not a root `app/` (§4).                                                                                         | 0002       |
-| 3   | `expo-blur` is **stable on Android** via `BlurTargetView`; Android keeps the tint fallback by choice for now, not by limitation (§2.15, §6.4). | 0003       |
-| 4   | `Tabs` import is `expo-router/js-tabs`; Expo's native tabs are no longer marked unstable, so spike (e) stays open (§2.4).                      | 0001, 0004 |
-| 5   | Phase 0 spikes needing hardware are pending; no Skia go/no-go exists yet.                                                                      | 0004       |
+| #   | Amendment                                                                                                                                       | ADR        |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| 1   | Expo **SDK 58** (React Native 0.88, React 19.3, TypeScript 6) is the baseline; versions pinned.                                                 | 0001       |
+| 2   | Routes live in **`src/app/`**, not a root `app/` (§4).                                                                                          | 0002       |
+| 3   | `expo-blur` is **stable on Android** via `BlurTargetView`; Android keeps the tint fallback by choice for now, not by limitation (§2.15, §6.4).  | 0003       |
+| 4   | `Tabs` import is `expo-router/js-tabs`; Expo's native tabs are no longer marked unstable, so spike (e) stays open (§2.4).                       | 0001, 0004 |
+| 5   | Phase 0 spikes needing hardware are pending; no Skia go/no-go exists yet.                                                                       | 0004       |
+| 6   | Spike room is **12×12**, not 10×10: a 10×10 room cannot hold ~40 pieces at 50% fill (fits ~21–31), so the spike would not test the target load. | 0004       |
 
 ---
 
