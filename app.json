@@ -36,6 +36,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "0966fc6c-00b1-429e-9c82-84ecb8137f8a"
+      }
+    },
+    "owner": "aminoafive"
   }
 }
