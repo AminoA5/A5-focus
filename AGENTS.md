@@ -38,7 +38,7 @@ Docs: https://docs.expo.dev/eas/index.md
 ## Rules
 
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
+- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or an EAS build (this project has no development-client profile; use `eas build --profile device-test`, see `docs/spikes/INSTALL.md`).
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
 
 ## A Five Focus — project rules
@@ -51,4 +51,4 @@ Read `docs/architecture.md` (approved architecture and roadmap) and `docs/adr/` 
 - **Local-first and sync-ready:** client-generated UUIDs, `created_at`/`updated_at`, soft deletes (`deleted_at`), UTC timestamps plus IANA time zone.
 - **Design:** white-dominant, opaque content surfaces; glass only for floating chrome via `GlassSurface`. Use semantic tokens from `@/design-system`, never raw hex in screens.
 - **Check before finishing:** `npm run check` (typecheck + lint + tests). Format with `npm run format`.
-- Bundle identifiers are intentionally unset in `app.json` until the owner chooses them (they are permanent once published).
+- **Production** bundle identifiers are intentionally unset until the owner chooses them (they are permanent once published). Test builds (`eas build --profile device-test`, `APP_VARIANT=test`) get a separate `.test` identifier from `app.config.ts`; see `docs/adr/0005`. Build and install steps for the owner's devices: `docs/spikes/INSTALL.md`.

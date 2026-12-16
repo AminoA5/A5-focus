@@ -1,0 +1,17 @@
+# OPTIONAL and not yet exercised: starts an Android test build when a matching git tag is pushed.
+# The primary path is running `eas build` from a cloud terminal (docs/spikes/INSTALL.md).
+# Needs the GitHub repo linked to the Expo project, and the Android keystore to exist already.
+name: Device test build (Android)
+
+on:
+  push:
+    tags:
+      - 'test-android-*'
+      - 'test-all-*'
+
+jobs:
+  build_android:
+    type: build
+    params:
+      platform: android
+      profile: device-test

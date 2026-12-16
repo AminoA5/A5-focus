@@ -53,6 +53,7 @@ So all three can in principle give steady timer digits, via `tnum` for the first
 
 ## What the user needs to do next
 
-1. Run the protocols in `docs/spikes/README.md` on a real low/mid Android and an older iPhone, using release builds, and paste the shared output into the tables.
-2. Choose the bundle identifier and package name (permanent once published) so EAS preview builds are possible.
-3. Based on the numbers, decide: Skia go / fall back to Views; a font family; custom bar vs native tabs; whether to ship the exact-alarm permission.
+1. Join the Apple Developer Program (the iPhone cannot install any test build without it), then follow `docs/spikes/INSTALL.md` to build and install on the iPhone 16 Pro Max and the Galaxy Tab (decisions in ADR 0005). Do Android first; it has no Apple dependency.
+2. Run the tests in `docs/spikes/README.md` on each device and paste the shared output back.
+3. Choose the real bundle identifier and package name before any store build (the `.test` identifier is for test builds only).
+4. Based on the numbers, decide: Skia go / fall back to Views (for these devices; low-end Android remains untested); a font family; custom bar vs native tabs; whether to ship the exact-alarm permission.

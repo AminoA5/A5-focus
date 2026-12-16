@@ -1,8 +1,9 @@
 import { Redirect } from 'expo-router';
 
 import { RoomSpikeScreen } from '@/features/home/spike';
+import { SPIKES_ENABLED } from '@/shared/spikes';
 
 export default function RoomSpikeRoute() {
-  if (!__DEV__ && !process.env.EXPO_PUBLIC_ENABLE_SPIKES) return <Redirect href="/" />;
+  if (!SPIKES_ENABLED) return <Redirect href="/" />;
   return <RoomSpikeScreen />;
 }

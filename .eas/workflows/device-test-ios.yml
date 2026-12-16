@@ -1,0 +1,20 @@
+# OPTIONAL and not yet exercised: starts an iOS test build when a matching git tag is pushed.
+# The primary path is running `eas build` from a cloud terminal (docs/spikes/INSTALL.md).
+# Needs the GitHub repo linked to the Expo project, iOS credentials set up already
+# (`eas credentials:configure-build -p ios -e device-test`) and your iPhone registered.
+# If you later register another device, add `refresh_ad_hoc_provisioning_profile: true` below;
+# that needs an App Store Connect team API key stored in your Expo account.
+name: Device test build (iOS)
+
+on:
+  push:
+    tags:
+      - 'test-ios-*'
+      - 'test-all-*'
+
+jobs:
+  build_ios:
+    type: build
+    params:
+      platform: ios
+      profile: device-test

@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { Link, Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -21,6 +21,7 @@ import {
 } from '@/design-system';
 import { Screen } from '@/design-system';
 import { FontSpecimen } from '@/design-system/dev/FontSpecimen';
+import { SPIKES_ENABLED } from '@/shared/spikes';
 
 const MODES: GlassMode[] = ['native', 'blur', 'tint', 'opaque'];
 
@@ -29,13 +30,14 @@ const MODES: GlassMode[] = ['native', 'blur', 'tint', 'opaque'];
  * spike b). Not reachable in production builds.
  */
 export default function Gallery() {
-  if (!__DEV__) return <Redirect href="/" />;
+  if (!SPIKES_ENABLED) return <Redirect href="/" />;
   return (
     <Screen>
       <View style={{ gap: spacing.xl }}>
         <AppText variant="largeTitle">Design gallery</AppText>
         <AppText variant="footnote" color="textSecondary">
-          {Platform.OS} {String(Platform.Version)} · dev only
+          {Platform.OS} {String(Platform.Version)} ·{' '}
+          {__DEV__ ? 'development build' : 'release build'} · test builds only
         </AppText>
 
         <Section title="Phase 0 spikes (need a real device)">
@@ -43,12 +45,16 @@ export default function Gallery() {
             Harnesses only: they measure, they do not prove anything until run on a phone. See
             docs/spikes/README.md.
           </AppText>
-          <Link href="/dev/room-spike" asChild>
-            <Button label="Room renderer spike" variant="secondary" />
-          </Link>
-          <Link href="/dev/timer-spike" asChild>
-            <Button label="Timer &amp; notification spike" variant="secondary" />
-          </Link>
+          <Button
+            label="Room renderer spike"
+            variant="secondary"
+            onPress={() => router.push('/dev/room-spike')}
+          />
+          <Button
+            label="Timer &amp; notification spike"
+            variant="secondary"
+            onPress={() => router.push('/dev/timer-spike')}
+          />
         </Section>
 
         <Section title="Glass modes over an illustrated backdrop">
